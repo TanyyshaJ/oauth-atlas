@@ -210,7 +210,7 @@ export default function GuideView({ g }: { g: Guide }) {
             </Fold>
           )}
           {g.probes.length > 0 && (
-            <Fold title="Endpoint probes from generation" count={g.probes.length}>
+            <Fold title="Endpoint probes on record" count={g.probes.length}>
               <ul className="space-y-2">
                 {g.probes.map((p, i) => (
                   <li key={i} className="flex gap-2"><span className={p.ok ? "text-emerald-300" : "text-amber-300"}>{p.ok ? "✓" : "!"}</span><div className="min-w-0"><span className="font-medium">{p.check}</span> <code className="break-all text-xs text-muted">{p.url.split("?")[0]}</code><div className="text-zinc-400">{p.result}</div></div></li>
