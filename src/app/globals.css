@@ -1,26 +1,27 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-bg: #09090b;
+  --color-panel: #111113;
+  --color-line: #232327;
+  --color-muted: #8b8b94;
+  --color-accent: #8b7bff;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+html { color-scheme: dark; }
+body { background: var(--color-bg); color: #ececf1; }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.label { @apply font-mono text-[11px] uppercase tracking-[0.12em] text-muted; }
+.card { @apply rounded-xl border border-line bg-panel; }
+.chip { @apply inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[11px] leading-4 whitespace-nowrap; }
+.btn { @apply inline-flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-1.5 text-sm hover:border-zinc-500 transition-colors; }
+.btn-primary { @apply inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black hover:bg-zinc-200 transition-colors disabled:opacity-50; }
+.grid-bg { background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px); background-size: 32px 32px; }
+.prose-sm a { @apply underline decoration-zinc-600 underline-offset-2 hover:decoration-zinc-300; }
+@media print {
+  body { background: white; color: black; }
+  .no-print { display: none !important; }
+  .card { border-color: #ddd; background: white; }
 }

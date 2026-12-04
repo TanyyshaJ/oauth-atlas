@@ -1,69 +1,73 @@
-import Image from "next/image";
+import Link from "next/link";
+import { connection } from "next/server";
+import { APPS } from "@/data/apps";
+import { CURATED } from "@/data/guides";
+import { listGuideSlugs, recentAgentGuides } from "@/lib/store";
+import { GenerateBox, Library } from "@/components/client";
+import { DifficultyDots, ManagedBadge } from "@/components/bits";
+import { fmtRange } from "@/lib/markdown";
 
-export default function Home() {
+export default async function Home() {
+  await connection();
+  const existing = await listGuideSlugs();
+  const recent = await recentAgentGuides(8);
+  const featured = [...CURATED].sort((a, b) => a.difficulty.score - b.difficulty.score);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <div>
+      <section className="grid-bg border-b border-line">
+        <div className="mx-auto max-w-6xl px-5 pb-14 pt-16">
+          <div className="label mb-4">provider oauth apps · setup &amp; approval</div>
+          <h1 className="max-w-3xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
+            Know how long until your users can connect, <span className="text-zinc-500">and what could block you.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-5 max-w-2xl text-zinc-400">
+            Step-by-step guides for registering an OAuth app with a provider and getting it approved, split into <b className="text-zinc-200">Dev-ready</b> (works for you)
+            and <b className="text-zinc-200">Launch-ready</b> (works for everyone). Your effort is shown separately from time spent waiting on review. Every claim is labelled tested, sourced, inferred or unverified.
           </p>
+          <div className="mt-8"><GenerateBox apps={APPS} existing={existing} /></div>
+          <p className="mt-3 text-xs text-muted">Not in the library? Type any app name or URL: an agent researches it live, probes its OAuth endpoints and writes a shareable guide in 1–3 minutes.</p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 py-12">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold">Verified guides <span className="text-sm font-normal text-muted">· different kinds of setup challenge, checked against sources</span></h2>
+          <Link href="/verification" className="text-sm text-muted hover:text-white">How we verified →</Link>
         </div>
-      </main>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {featured.map((g) => {
+            const dev = g.stages.find((s) => s.key === "dev");
+            const launch = g.stages.find((s) => s.key === "launch");
+            return (
+              <Link key={g.slug} href={`/apps/${g.slug}`} className="card flex flex-col gap-3 p-4 hover:border-zinc-500">
+                <div className="flex items-center justify-between"><span className="font-semibold">{g.name}</span><ManagedBadge m={g.composio.managed} /></div>
+                <DifficultyDots score={g.difficulty.score} label={g.difficulty.label} />
+                <p className="line-clamp-3 text-sm text-zinc-400">{g.oneLiner}</p>
+                <div className="mt-auto grid grid-cols-2 gap-2 border-t border-line pt-3 text-xs">
+                  {dev && <div><div className="label">dev-ready</div><div className="font-mono">{fmtRange(dev.effortHours, "h")}</div></div>}
+                  {launch && <div><div className="label">launch wait</div><div className="font-mono">{fmtRange(launch.waitDays, "d")}</div></div>}
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+        {recent.length > 0 && (
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+            <span className="label">recently generated by the agent</span>
+            {recent.map((r) => <Link key={r.slug} href={`/apps/${r.slug}`} className="chip border-violet-500/30 text-violet-300 hover:border-violet-400">{r.name}</Link>)}
+          </div>
+        )}
+      </section>
+
+      <section id="library" className="mx-auto max-w-6xl scroll-mt-16 px-5 pb-16">
+        <h2 className="mb-1 text-lg font-semibold">The 100-app library</h2>
+        <p className="mb-5 max-w-3xl text-sm text-zinc-400">
+          Apps where Composio has <b className="text-zinc-200">no managed OAuth</b> come first: without your own approved app, your users can&apos;t connect at all.
+          Guides that haven&apos;t been generated yet are created on first click and cached for everyone after.
+        </p>
+        <Library apps={APPS} existing={existing} />
+      </section>
     </div>
   );
 }
