@@ -52,6 +52,7 @@ export const slack: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: slack.com/oauth/v2/authorize", stage: "dev", detail: "Live. Slack also publishes OIDC discovery (openid, profile, email) for Sign in with Slack.", evidence: { level: "tested", sources: ["https://slack.com/oauth/v2/authorize"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "HTTPS for every app URL", stage: "launch", detail: "Redirect, events, interactivity and slash command URLs must be HTTPS before distribution.", evidence: sourced([OAUTH], "HTTPS redirect requirement sourced; the other URL types are from Slack's distribution checklist.") },
     { item: "Marketplace approval for full history-read limits", stage: "launch", detail: "Unlisted commercial apps: 1 req/min and 15 objects on conversations.history/replies. Internal customer-built apps aren't affected.", evidence: sourced([RL]) },
     { item: "Privacy policy, landing and support pages", stage: "launch", detail: "Required for a Marketplace listing.", evidence: sourced([MKTG]) },
@@ -101,7 +102,11 @@ export const slack: Guide = {
       "[Your App] is an AI assistant that [task]. chat:write: post the assistant's replies in channels where it is invited. channels:read: let users pick which channel the assistant works in. channels:history: read recent messages only in channels the user explicitly connects, to [summarize/answer questions]; content is processed transiently and retained for [N days]. users:read: show names instead of IDs in summaries.",
     composioSnippet: snippet("slack", "SLACK"),
   },
-  probes: [],
+  probes: [
+    { check: "Authorize endpoint with a dummy client_id", url: "https://slack.com/oauth/v2/authorize", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200 (Slack sign-in page)." },
+    { check: "OIDC discovery document", url: "https://slack.com/.well-known/openid-configuration", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200. authorization_endpoint=https://slack.com/openid/connect/authorize; scopes_supported=openid profile email" },
+    { check: "Link is live", url: "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; title \"Rate limit changes for non-Marketplace apps\"" },
+  ],
   liveChecks: [
     { kind: "authorize_endpoint", url: "https://slack.com/oauth/v2/authorize" },
     { kind: "oidc_discovery", url: "https://slack.com" },
@@ -115,7 +120,7 @@ export const slack: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Claims re-checked on 2026-12-04 against docs.slack.dev (OAuth, distribution, rate-limit changelog, Marketplace guides). This is where the evidence changed the guidance most.",
-      confirmed: ["HTTPS redirect requirement and subdirectory matching", "Unlisted distribution needs no review", "Since 29 May 2025: 1 req/min and 15 objects for non-Marketplace commercial apps on history/replies", "Marketplace-published config is locked until re-review"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "HTTPS redirect requirement and subdirectory matching", "Unlisted distribution needs no review", "Since 29 May 2025: 1 req/min and 15 objects for non-Marketplace commercial apps on history/replies", "Marketplace-published config is locked until re-review"],
       corrected: ["The first draft rated Slack 'Easy' (instant OAuth). The rate-limit policy makes Marketplace review effectively mandatory for message-reading agents, so it was raised to 'Hard'.", "Marketplace entry once required 10 active installs (older changelog). Not repeated here because current guidelines didn't confirm it."],
       unverified: ["Marketplace review duration", "Whether Composio's managed app is Marketplace-listed"],
     },

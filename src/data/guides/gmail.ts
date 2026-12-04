@@ -54,6 +54,7 @@ export const gmail: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: accounts.google.com/o/oauth2/v2/auth", stage: "dev", detail: "Live; a request without scope is rejected with 'Missing required parameter: scope'.", evidence: { level: "tested", sources: ["https://accounts.google.com/o/oauth2/v2/auth"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "Verified domain you own", stage: "launch", detail: "Domain ownership is checked during brand verification; homepage, privacy policy and authorized domains must be on it.", evidence: sourced([FAQ]) },
     { item: "Limited Use disclosure", stage: "launch", detail: "A public disclosure that your use of Google API data follows the User Data Policy, including Limited Use.", evidence: sourced([FAQ]) },
     { item: "Permitted application type for restricted Gmail scopes", stage: "launch", detail: "Only certain app types may use restricted Gmail scopes (see the Gmail API policy). An 'AI agent that reads your inbox' must fit one of them.", evidence: sourced([RESTR, REQ]) },
@@ -103,7 +104,11 @@ export const gmail: Guide = {
       "gmail.readonly: [Your App] lets users ask an AI assistant questions about their own email (e.g. 'what did the supplier say about delivery dates?'). The assistant must read message bodies the user asks about; gmail.metadata is insufficient because answers depend on content. Data is fetched on demand, not used for advertising or model training, retained for [N] days, and users can delete it at any time from [settings URL].",
     composioSnippet: snippet("gmail", "GOOGLE"),
   },
-  probes: [],
+  probes: [
+    { check: "OIDC discovery document", url: "https://accounts.google.com/.well-known/openid-configuration", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200. authorization_endpoint=https://accounts.google.com/o/oauth2/v2/auth; token_endpoint=https://oauth2.googleapis.com/token" },
+    { check: "Authorize endpoint with a dummy client_id", url: "https://accounts.google.com/o/oauth2/v2/auth", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 302 \u2192 accounts.google.com/signin/oauth/error: invalid_request, 'Missing required parameter: scope'. Rejected immediately." },
+    { check: "Link is live", url: "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200" },
+  ],
   liveChecks: [
     { kind: "oidc_discovery", url: "https://accounts.google.com" },
     { kind: "authorize_endpoint", url: "https://accounts.google.com/o/oauth2/v2/auth" },
@@ -117,7 +122,7 @@ export const gmail: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Re-checked on 2026-12-04 against Google's production-readiness docs, OAuth verification FAQ, audience and security-assessment help pages. Google's published durations are used as-is and labelled as estimates.",
-      confirmed: ["100 test user hard cap in Testing", "7-day expiry of test-user authorizations including refresh tokens", "Durations: brand ~2–3 business days, sensitive ~10 business days, restricted ~6 weeks", "CASA is annual and based on OWASP ASVS, with AL1/AL2 assurance levels", "Recommended channel: reply to the last verification email"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "100 test user hard cap in Testing", "7-day expiry of test-user authorizations including refresh tokens", "Durations: brand ~2–3 business days, sensitive ~10 business days, restricted ~6 weeks", "CASA is annual and based on OWASP ASVS, with AL1/AL2 assurance levels", "Recommended channel: reply to the last verification email"],
       corrected: ["Changed the launch wait from '2–4 weeks' to 3–10 weeks after reading Google's 6-week restricted estimate and community reports of stalled CASA invitations.", "'OAuth consent screen' renamed to Google Auth Platform (Branding / Audience / Data Access) in the current console; steps updated."],
       unverified: ["Demo video requirement", "CASA cost", "Exact Cloud Console menu labels (they change frequently)"],
     },

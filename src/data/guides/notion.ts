@@ -50,6 +50,7 @@ export const notion: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: api.notion.com/v1/oauth/authorize", stage: "dev", detail: "Live; forwards to Notion's install page. A wrong client_id isn't caught up front.", evidence: { level: "tested", sources: ["https://api.notion.com/v1/oauth/authorize"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "Installation scope = Any workspace", stage: "dev", detail: "Needed for multi-customer use and Marketplace eligibility; immutable.", evidence: sourced([PUB, SCOPED]) },
     { item: "Public-facing org details", stage: "dev", detail: "Company name, website, privacy policy, terms, support email.", evidence: sourced([CMP]) },
     { item: "Security review (Marketplace only)", stage: "launch", detail: "Not needed to use OAuth.", evidence: sourced([PUB, AUTH]) },
@@ -78,7 +79,10 @@ export const notion: Guide = {
     ],
     composioSnippet: snippet("notion", "NOTION"),
   },
-  probes: [],
+  probes: [
+    { check: "Authorize endpoint with a dummy client_id", url: "https://api.notion.com/v1/oauth/authorize", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 302 \u2192 app.notion.com/install-integration. Unregistered client_id not rejected up front." },
+    { check: "Link is live", url: "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; title \"Create a public Notion integration\"" },
+  ],
   liveChecks: [{ kind: "authorize_endpoint", url: "https://api.notion.com/v1/oauth/authorize" }, { kind: "url_live", url: PUB }],
   sources: [src(PUB, "Notion: Public integrations overview"), src(AUTH, "Notion: Authorization"), src(SCOPED, "Notion: OAuth integrations (installation scope)"), src(CMP, "Composio: Create Notion OAuth credentials")],
   openQuestions: ["Exact capability names in the current portal.", "Marketplace security review duration."],
@@ -88,7 +92,7 @@ export const notion: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Re-checked on 2026-12-04 against developers.notion.com (public integrations, authorization, OAuth integrations) and Composio's Notion setup page.",
-      confirmed: ["OAuth works with no review once credentials + redirect URI are set", "Installation scope is immutable; Any workspace = Marketplace-eligible", "Marketplace listing requires a Notion security review", "Each user authorizes individually and selects pages"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "OAuth works with no review once credentials + redirect URI are set", "Installation scope is immutable; Any workspace = Marketplace-eligible", "Marketplace listing requires a Notion security review", "Each user authorizes individually and selects pages"],
       corrected: ["Notion renamed 'integrations' to 'connections' in the Developer portal (app.notion.com/developers), and older notion.so/my-integrations steps were updated."],
       unverified: ["Required org fields come from Composio's page, not Notion's", "Marketplace review time"],
     },

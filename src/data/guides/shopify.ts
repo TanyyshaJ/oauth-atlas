@@ -100,7 +100,10 @@ export const shopify: Guide = {
     scopeJustification: "read_customers: [Your App]'s AI assistant answers merchant questions like 'who are my top repeat customers this month'. It needs customer name and email to show results; data is read on demand, not stored beyond [N] days, and never shared with third parties.",
     composioSnippet: snippet("shopify", "SHOPIFY"),
   },
-  probes: [],
+  probes: [
+    { check: "Link is live", url: "https://shopify.dev/docs/apps/distribution/select-distribution-method", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200 (redirected to /docs/apps/launch/distribution/select-distribution-method)" },
+    { check: "Link is live", url: "https://docs.composio.dev/toolkits/shopify", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; title \"Shopify - Composio Toolkit\"" },
+  ],
   liveChecks: [{ kind: "url_live", url: DISTM }, { kind: "url_live", url: CMPS }],
   sources: [src(DISTM, "Shopify: Select a distribution method"), src(DIST, "Shopify: About app distribution"), src(MAKING, "Shopify Help: Building apps (Dev Dashboard)"), src(CMPS, "Composio: Shopify toolkit"), src(PCD, "Shopify: Protected customer data")],
   openQuestions: ["App Store review duration (no official SLA).", "Whether Composio's OAuth flow fits Shopify's session-token requirement for embedded public apps: only an issue if you also build an embedded admin UI."],
@@ -110,7 +113,7 @@ export const shopify: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Re-checked on 2026-12-04 against shopify.dev distribution docs, Shopify Help (Dev Dashboard) and Composio's Shopify toolkit FAQ. The Shopify authorize endpoint is per-store ({shop}.myshopify.com/admin/oauth/authorize), so it can't be probed generically.",
-      confirmed: ["Dev Dashboard replaces Partner Dashboard for app management", "Custom distribution: single store or one Plus org, no review, no Billing API", "Public distribution goes through app review", "Composio needs the permanent myshopify subdomain; managed OAuth not available", "Protected customer data: Level 1 vs Level 2 fields, review needed for public apps only, request path in Dev Dashboard"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "Dev Dashboard replaces Partner Dashboard for app management", "Custom distribution: single store or one Plus org, no review, no Billing API", "Public distribution goes through app review", "Composio needs the permanent myshopify subdomain; managed OAuth not available", "Protected customer data: Level 1 vs Level 2 fields, review needed for public apps only, request path in Dev Dashboard"],
       corrected: ["The earlier mental model of an 'unlisted public app with no review' (still repeated in third-party blogs) was dropped: Shopify's current docs only offer public (reviewed) or custom distribution."],
       unverified: ["Review wait times", "Exact App Store review checklist (review page not re-read in this pass)"],
     },

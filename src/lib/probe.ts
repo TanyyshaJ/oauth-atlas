@@ -72,13 +72,14 @@ export async function runProbe(kind: ProbeKind, target: string): Promise<Probe> 
       const loc = res.headers.get("location") ?? "";
       const body = squash(text);
       const live = res.status < 500 && res.status !== 404;
-      const clientErr = /invalid[_ ]client|client[_ ]id|unknown client|application.*not.*found|invalid_request|redirect/i.test(loc + " " + body);
+      // Only count real rejections. The client_id merely appearing in a redirect URL is NOT validation.
+      const clientErr = /invalid[_ ]client|unauthorized_client|unknown client|invalid_request|redirect_uri_mismatch|\/error\b|autherror|application.*not.*found/i.test(loc + " " + body);
       return {
         check: "Authorize endpoint with a dummy client_id",
         url: u.toString(),
         ok: live,
         at,
-        result: `HTTP ${res.status}${loc ? ` → redirect to ${loc.slice(0, 160)}` : ""}. ${clientErr ? "Provider validated the client_id/redirect (endpoint is live and rejects unregistered apps). " : ""}${body ? `Body: ${body}` : ""}`.trim(),
+        result: `HTTP ${res.status}${loc ? ` → redirect to ${loc.slice(0, 160)}` : ""}. ${clientErr ? "Provider rejected the unregistered client/request immediately. " : loc ? "Not rejected up front (any client check happens later, e.g. after sign-in). " : ""}${body ? `Body: ${body}` : ""}`.trim(),
       };
     }
     const u = await safeUrl(target);

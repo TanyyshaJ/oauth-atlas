@@ -4,7 +4,7 @@
 
 Setup and approval guides for provider OAuth apps, built for developers whose AI agents connect users' apps through [Composio](https://composio.dev). Take-home for Composio's APM, Integrations role.
 
-- **Live:** `https://<your-vercel-url>` *(fill in after deploy)*
+- **Live:** https://oauth-atlas-ten.vercel.app
 - **Product write-up:** [`docs/PRODUCT.md`](docs/PRODUCT.md) (problem, decisions, metrics, roadmap)
 
 ## What it does
@@ -66,13 +66,14 @@ No credentials are committed; `.env*` is git-ignored.
 - **Xero**: the widely-cited "25 connections until certified" is outdated. Since 2 March 2026 the free tier allows 5 connections; certification starts at Plus (1,000).
 - **X**: the $200/mo Basic tier is gone. The API is pay-per-use with prepaid credits.
 - **Slack**: since May 2025, unlisted commercial apps get 1 req/min (15 objects) on `conversations.history`/`replies`, so we re-rated it Easy → Hard for agents that read messages.
+- **Our own probe** initially over-claimed ("provider rejected the client") when the client_id merely appeared in a redirect URL; fixed after reading raw results.
 - **Composio docs** show two callback paths (`/api/v3/…` and `/api/v3.1/…`); guides tell developers to copy the one their dashboard shows.
 
 Full log: `/verification`.
 
 ## Limitations
 
-- Curated guides contain no `tested` claims yet. Endpoint checks are attached and can be re-run live, but the sandbox used to write them had no outbound network to providers.
+- `Tested` evidence is limited to credential-free endpoint probes (21 run on 2026-12-04, all passing). No real app was registered in a provider console.
 - No automated app creation or review submission (out of scope by design; V2 idea: browser agent with the developer watching).
 - Agent-generated guides aren't human-reviewed and can be wrong; they're labelled as such, and the auditor only checks *that* a source was retrieved, not that it says what's claimed.
 - Review durations are rarely published; ranges are estimates and labelled.

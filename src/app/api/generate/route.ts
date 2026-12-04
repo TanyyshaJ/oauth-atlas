@@ -40,7 +40,8 @@ export async function POST(req: Request) {
         await saveGuide(guide);
         send({ type: "done", slug: guide.slug });
       } catch (e) {
-        send({ type: "error", message: (e as Error).message || "Agent failed" });
+        const msg = (e as Error).message || "Agent failed";
+        send({ type: "error", message: /credit balance|billing|overloaded|rate_limit/i.test(msg) ? "Live generation is temporarily unavailable (model API quota). Verified guides still work. Try again later." : msg });
       } finally {
         clearInterval(ping);
         controller.close();

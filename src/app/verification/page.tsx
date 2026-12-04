@@ -13,7 +13,7 @@ export default function Verification() {
       <p className="mt-2 text-zinc-400">Each curated guide, claim by claim, against the provider&apos;s own docs.</p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
-        {[["claims", all.length, ""], ["sourced", c("sourced"), "text-sky-300"], ["inferred / unverified", `${c("inferred")} / ${c("unverified")}`, "text-amber-300"], ["corrections", tot("corrected"), "text-violet-300"]].map(([k, v, cl]) => (
+        {[["claims", all.length, ""], ["tested / sourced", `${c("tested")} / ${c("sourced")}`, "text-emerald-300"], ["inferred / unverified", `${c("inferred")} / ${c("unverified")}`, "text-amber-300"], ["corrections", tot("corrected"), "text-violet-300"]].map(([k, v, cl]) => (
           <div key={k as string} className="card p-4"><div className="label">{k}</div><div className={`mt-1 font-mono text-2xl ${cl}`}>{v}</div></div>
         ))}
       </div>
@@ -36,6 +36,7 @@ export default function Verification() {
           <li><b>X:</b> the $200/mo tier is gone. Pay-per-use credits only.</li>
           <li><b>Slack:</b> Easy → Hard. Unlisted apps get 1 req/min on message history.</li>
           <li><b>Composio:</b> its docs show two different callback URLs (v3 vs v3.1).</li>
+          <li><b>Our own probe:</b> it marked GitHub/Notion as &quot;rejecting unregistered apps&quot; just because the client_id appeared in a redirect URL. Caught by reading raw results; fixed.</li>
         </ul>
       </div>
 

@@ -50,6 +50,7 @@ export const x: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: x.com/i/oauth2/authorize", stage: "dev", detail: "Live; serves the 'Authorize app' page.", evidence: { level: "tested", sources: ["https://x.com/i/oauth2/authorize"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "Payment method + prepaid credits", stage: "dev", detail: "Legacy free access moved to pay-per-use in 2026; only 'public utility' apps keep free scaled access.", evidence: sourced([PRICING, NEWS], "Free-access change from X's Feb 2026 announcement as reported by Gigazine.") },
     { item: "OAuth 2.0 with PKCE", stage: "dev", detail: "Authorization code flow with PKCE (S256 or plain); callback URLs use exact-match validation.", evidence: sourced([OAUTH2]) },
     { item: "Website URL and callback", stage: "dev", detail: "Required in user-authentication settings.", evidence: inferred("Required fields per common setup; not verified on page.") },
@@ -88,7 +89,10 @@ export const x: Guide = {
     ],
     composioSnippet: snippet("twitter", "X"),
   },
-  probes: [],
+  probes: [
+    { check: "Authorize endpoint with a dummy client_id", url: "https://x.com/i/oauth2/authorize", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; \"Authorize app / X\" page." },
+    { check: "Link is live", url: "https://docs.x.com/x-api/getting-started/pricing", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; title \"X API pay-per-usage pricing and credits\"" },
+  ],
   liveChecks: [{ kind: "authorize_endpoint", url: "https://x.com/i/oauth2/authorize" }, { kind: "url_live", url: PRICING }],
   sources: [src(PRICING, "X API: pay-per-usage pricing and credits"), src(USAGE, "X API: usage and billing"), src(OVERVIEW, "X Developer Platform overview"), src(OAUTH2, "X: OAuth 2.0 authorization code flow with PKCE"), src(NEWS, "Gigazine: X announces pay-as-you-go API pricing (Feb 2026)")],
   openQuestions: ["Exact monthly read cap on pay-per-use.", "Whether X requires any use-case review for DM scopes."],
@@ -98,7 +102,7 @@ export const x: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Re-checked on 2026-12-04 against docs.x.com pricing/usage pages and contemporaneous reporting of the Feb 2026 change.",
-      confirmed: ["X API is pay-per-usage with prepaid credits, no subscriptions", "Per-endpoint pricing visible in the Developer Console", "Legacy free users moved to pay-per-use (one-time voucher), per X's Feb 2026 announcement"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "X API is pay-per-usage with prepaid credits, no subscriptions", "Per-endpoint pricing visible in the Developer Console", "Legacy free users moved to pay-per-use (one-time voucher), per X's Feb 2026 announcement"],
       corrected: ["The original plan said 'X: paid tier ($200/mo Basic)'. That's outdated: Basic/Pro flat tiers were replaced by pay-per-use in 2026."],
       unverified: ["Monthly read cap figure", "Exact console labels", "Error codes when credits run out"],
     },

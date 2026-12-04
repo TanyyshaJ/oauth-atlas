@@ -53,6 +53,7 @@ export const instagram: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: www.instagram.com/oauth/authorize", stage: "dev", detail: "Live.", evidence: { level: "tested", sources: ["https://www.instagram.com/oauth/authorize"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "Instagram professional account", stage: "dev", detail: "Business or Creator accounts only.", evidence: sourced([ONLY]) },
     { item: "Business Verification", stage: "launch", detail: "Required for Advanced Access.", evidence: sourced([ONLY, OVERVIEW]) },
     { item: "App Review per permission", stage: "launch", detail: "Each Advanced Access permission is reviewed separately, with a screencast.", evidence: sourced([REVIEW]) },
@@ -102,7 +103,10 @@ export const instagram: Guide = {
       "instagram_business_basic: [App] shows the connected professional account's profile and recent media so the AI assistant can reference the user's own posts. instagram_business_content_publish: users ask the assistant to schedule and publish posts they've approved in [App]; nothing is published without explicit confirmation.",
     composioSnippet: snippet("instagram", "INSTAGRAM"),
   },
-  probes: [],
+  probes: [
+    { check: "Authorize endpoint with a dummy client_id", url: "https://www.instagram.com/oauth/authorize", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200 (Instagram web page)." },
+    { check: "Link is live", url: "https://developers.facebook.com/documentation/instagram-platform/app-review", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200" },
+  ],
   liveChecks: [{ kind: "authorize_endpoint", url: "https://www.instagram.com/oauth/authorize" }, { kind: "url_live", url: REVIEW2 }],
   sources: [src(REVIEW, "Meta: App Review for Instagram API"), src(OVERVIEW, "Meta: Instagram Platform overview"), src(LOGIN, "Meta: Business Login for Instagram"), src(ACCESSV, "Meta: Access verification"), src(MIGRATE, "Meta: Migrate to Unified Login"), src(ONLY, "Meta: Instagram API with Instagram Login overview")],
   openQuestions: ["Review duration (no published SLA).", "Whether Composio's managed Instagram app uses Instagram Login or Facebook Login, which affects scopes."],
@@ -112,7 +116,7 @@ export const instagram: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Re-checked on 2026-12-04 against Meta's Instagram Platform docs (App Review, Business Login, access verification, Unified Login migration).",
-      confirmed: ["Standard Access suffices for accounts you own/manage; Advanced Access needs App Review + Business Verification", "New scope names instagram_business_* replace business_*", "Access verification is independent of App Review", "One login type per app"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "Standard Access suffices for accounts you own/manage; Advanced Access needs App Review + Business Verification", "New scope names instagram_business_* replace business_*", "Access verification is independent of App Review", "One login type per app"],
       corrected: ["Added the Unified Login migration (docs updated June 2026). The first draft assumed Instagram Login was the end state."],
       unverified: ["Review timelines", "Data-deletion URL requirement for this specific use case"],
     },

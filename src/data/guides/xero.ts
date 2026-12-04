@@ -49,6 +49,7 @@ export const xero: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: login.xero.com/identity/connect/authorize", stage: "dev", detail: "Live; unregistered clients are rejected immediately. OIDC discovery at identity.xero.com.", evidence: { level: "tested", sources: ["https://login.xero.com/identity/connect/authorize"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "Tier matching your connection count", stage: "launch", detail: "Starter 5 · Core 50 · Plus 1,000 · Advanced 10,000 · Enterprise unlimited. Apps can't share connection counts.", evidence: sourced([PRICING, FAQ]) },
     { item: "App Certification (Plus and above)", stage: "launch", detail: "Optional App Store listing at Plus/Advanced, required for Enterprise.", evidence: sourced([PRICING]) },
     { item: "Egress budget", stage: "launch", detail: "Data pulled above the included GB costs $2.40 AUD/GB. Agents that sync whole ledgers can hit this.", evidence: sourced([PRICING]) },
@@ -93,7 +94,11 @@ export const xero: Guide = {
     ],
     composioSnippet: snippet("xero", "XERO"),
   },
-  probes: [],
+  probes: [
+    { check: "OIDC discovery document", url: "https://identity.xero.com/.well-known/openid-configuration", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200. authorization_endpoint=https://login.xero.com/identity/connect/authorize; token_endpoint=https://identity.xero.com/connect/token" },
+    { check: "Authorize endpoint with a dummy client_id", url: "https://login.xero.com/identity/connect/authorize", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 302 \u2192 login.xero.com/identity/error. Unregistered client rejected immediately." },
+    { check: "Link is live", url: "https://developer.xero.com/pricing", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; title \"Pricing \u2014 Xero Developer\"" },
+  ],
   liveChecks: [{ kind: "oidc_discovery", url: "https://identity.xero.com" }, { kind: "authorize_endpoint", url: "https://login.xero.com/identity/connect/authorize" }, { kind: "url_live", url: PRICING }],
   sources: [src(PRICING, "Xero Developer: Partner plans & pricing"), src(FAQ, "Xero Developer: Pricing and policy updates FAQ"), src(CHIFT, "Chift: Xero connector docs (certification guidance)"), src(NEWS, "Accounting Today: Xero shifts to tiered pricing")],
   openQuestions: ["Does the Demo Company count toward connection caps under the 2026 tiers?", "Current granular-scope requirements for newly created apps.", "Certification review duration."],
@@ -103,7 +108,7 @@ export const xero: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Re-checked on 2026-12-04 against Xero's developer pricing page and pricing FAQ, plus trade press on the March 2026 change.",
-      confirmed: ["Tiers: Starter 5 (free), Core 50 ($35 AUD), Plus 1,000 ($245), Advanced 10,000 ($1,445), Enterprise unlimited", "Daily limits: 1,000/org on Starter, 5,000 on paid tiers", "Certification required from Plus; security assessment for Advanced/Enterprise", "Egress overage $2.40 AUD/GB"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "Tiers: Starter 5 (free), Core 50 ($35 AUD), Plus 1,000 ($245), Advanced 10,000 ($1,445), Enterprise unlimited", "Daily limits: 1,000/org on Starter, 5,000 on paid tiers", "Certification required from Plus; security assessment for Advanced/Enterprise", "Egress overage $2.40 AUD/GB"],
       corrected: ["The first plan said 'Xero: 25-connection cap until certified'. That's outdated since 2 March 2026: the free cap is now 5, and certification is only required from Plus (1,000)."],
       unverified: ["Demo Company counting", "Certification SLA", "Granular scope rules for new apps"],
     },

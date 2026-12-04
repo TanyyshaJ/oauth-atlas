@@ -91,6 +91,7 @@ export const github: Guide = {
     },
   ],
   requirements: [
+    { item: "Authorize endpoint: github.com/login/oauth/authorize", stage: "dev", detail: "Live. A wrong client_id isn't caught until after the user signs in, so test the flow end to end.", evidence: { level: "tested", sources: ["https://github.com/login/oauth/authorize"], note: "Probed live from the deployed app on 2026-12-04 with a dummy client_id." } },
     { item: "A GitHub account or organization", stage: "dev", detail: "A user or org can own up to 100 OAuth apps.", evidence: sourced([CREATE]) },
     { item: "Homepage URL", stage: "dev", detail: "Required field. Any URL you control is accepted; there's no domain verification.", evidence: sourced([CREATE], "Required field per docs; 'no domain verification' is inferred, since the docs mention none.") },
     { item: "Exact callback URL match", stage: "dev", detail: "The redirect_uri Composio sends must match a registered callback (up to 10 allowed).", evidence: sourced([CREATE]) },
@@ -132,7 +133,11 @@ export const github: Guide = {
     ],
     composioSnippet: snippet("github", "GITHUB"),
   },
-  probes: [],
+  probes: [
+    { check: "Authorize endpoint with a dummy client_id", url: "https://github.com/login/oauth/authorize", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 302 \u2192 github.com/login (sign-in). Unregistered client_id was not rejected before sign-in." },
+    { check: "Link is live", url: "https://github.com/settings/applications/new", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200 after redirect to sign-in (console requires login)" },
+    { check: "Link is live", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app", ok: true, at: "2026-12-04T15:59:08.000Z", result: "HTTP 200; title \"Creating an OAuth app - GitHub Docs\"" },
+  ],
   liveChecks: [
     { kind: "authorize_endpoint", url: "https://github.com/login/oauth/authorize" },
     { kind: "url_live", url: "https://github.com/settings/applications/new" },
@@ -146,7 +151,7 @@ export const github: Guide = {
     generatedAt: GENERATED_AT,
     verification: {
       method: "Each claim re-checked on 2026-12-04 against GitHub Docs and Composio's managed-auth directory. No console attempt was needed to confirm there's no review gate: GitHub documents none.",
-      confirmed: ["Form fields and the 'Expire user access tokens' default", "Up to 10 callback URLs per app; 100 OAuth apps per owner", "GitHub recommends considering GitHub Apps instead", "Composio-managed OAuth available for GitHub"],
+      confirmed: ["Live endpoint checks run from the deployed app on 2026-12-04: all passed (see probes)", "Form fields and the 'Expire user access tokens' default", "Up to 10 callback URLs per app; 100 OAuth apps per owner", "GitHub recommends considering GitHub Apps instead", "Composio-managed OAuth available for GitHub"],
       corrected: ["Earlier draft said OAuth apps allow a single callback URL. GitHub now allows up to 10."],
       unverified: ["Org approval menu wording", "Token-expiry interaction with Composio refresh (assumed handled by Composio)"],
     },
