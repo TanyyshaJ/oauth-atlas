@@ -74,7 +74,9 @@ export default function LiveAgent({ query }: { query: string }) {
     const i = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(i);
   }, [slug, failed]);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), [lines.length]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [lines.length]);
 
   const count = (k: AgentEvent["type"]) => lines.filter((l) => l.e.type === k).length;
   const running = !slug && !failed;
