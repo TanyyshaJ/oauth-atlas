@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const AUD = "https://support.google.com/cloud/answer/15549945";
 const OVR = "https://developers.google.com/identity/protocols/oauth2/production-readiness/overview";
@@ -13,21 +13,21 @@ export const gmail: Guide = {
   name: "Gmail",
   website: "gmail.com",
   category: "Email",
-  oneLiner: "Dev-ready in about an hour for up to 100 test users, but reading or modifying mail uses restricted scopes. That means Google verification plus an annual third-party security assessment (CASA): plan for 6+ weeks and real cost before any user can connect without warnings.",
-  difficulty: { score: 5, label: "Very hard", why: "Restricted scopes (e.g. gmail.readonly, gmail.modify) trigger brand verification, restricted-scope review and an annual CASA security assessment by a Google-approved assessor. Google's own estimate for restricted-scope verification is 6 weeks." },
+  oneLiner: "1 hour to test with 100 users. Reading mail means Google verification plus an annual security audit (CASA): 6+ weeks.",
+  difficulty: { score: 5, label: "Very hard", why: "Restricted scopes trigger brand review, scope review and a yearly third-party security assessment." },
   startHere: "In Google Cloud Console create a project, enable the Gmail API, then configure Google Auth Platform → Branding and Audience (External, Testing) and add yourself as a test user.",
   composio: {
     managed: "yes",
     toolkitSlug: "gmail",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "Composio-managed Gmail OAuth is available. For most teams that's the launch path while their own app spends weeks in verification and CASA. " + CALLBACK_NOTE,
+    note: "For most teams this is the launch path while their own app is in review.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: you + up to 100 test users",
-      summary: "Testing mode is fully self-serve, but it has limits that make it unsuitable for real users.",
+      summary: "Self-serve Testing mode: 100 users max, tokens expire after 7 days.",
       effortHours: [0.5, 1.5],
       waitDays: [0, 0],
       steps: [
@@ -41,7 +41,7 @@ export const gmail: Guide = {
     {
       key: "launch",
       title: "Launch-ready: any Google user, no warning screen",
-      summary: "Publish to production, then pass brand verification → restricted-scope verification → CASA security assessment. CASA must be renewed every year.",
+      summary: "Brand verification → scope verification → CASA (yearly).",
       effortHours: [20, 80],
       waitDays: [21, 70],
       steps: [

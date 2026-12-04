@@ -59,7 +59,7 @@ Evidence rules (critical; an auditor will check them and downgrade violations):
 - "unverified": plausible but not confirmed; also add it to openQuestions.
 Never invent URLs. Never claim something was tested if you did not probe it. It is better to say "unverified" than to sound confident.
 
-Writing rules:
+Writing rules (BE TERSE: developers skim. oneLiner ≤ 25 words; difficulty.why ≤ 20 words; stage summary ≤ 12 words; step title ≤ 8 words and detail ≤ 2 short sentences; requirement detail ≤ 15 words; blocker symptom/fix/workaround ≤ 2 sentences each; no filler or repetition):
 - Steps are concrete: exact console URL, menu path, field names, values to enter. Mark owner: "agent" when an agent can do or prepare it (drafting text, choosing scopes, filling values, generating code, checking links), "you" when it needs the developer's account, identity, payment, legal acceptance or judgment, "provider" when waiting on the provider.
 - difficulty: 1 Easy (self-serve, minutes, no review) · 2 Moderate (some setup or a lightweight review) · 3 Hard (formal review or business verification, days–weeks) · 4–5 Very hard (security assessment, paid tiers, partner programs, long or opaque reviews).
 - Blockers: the realistic ways developers get stuck (rejection reasons, error messages, caps). For each give symptom, fix, a workaround (mention Composio managed auth only if it is actually available), and when the fix involves contacting the provider, an emailDraft the developer can send as-is (placeholders in [brackets]).

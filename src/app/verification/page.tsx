@@ -9,44 +9,53 @@ export default function Verification() {
   const tot = (k: "confirmed" | "corrected" | "unverified") => CURATED.reduce((n, g) => n + (g.meta.verification?.[k].length ?? 0), 0);
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
-      <div className="label mb-3">verification</div>
-      <h1 className="text-3xl font-semibold tracking-tight">What we checked, corrected, and couldn&apos;t verify</h1>
-      <p className="mt-3 max-w-3xl text-zinc-400">
-        A wrong setup guide is worse than none: it costs a developer days in a review queue. So every curated guide was checked claim by claim against the provider&apos;s own
-        documentation, and the result is logged below. Agent-generated guides go through an automatic evidence audit instead, and are labelled as not human-reviewed.
-      </p>
+      <h1 className="text-3xl font-semibold tracking-tight">What we checked</h1>
+      <p className="mt-2 text-zinc-400">Each curated guide, claim by claim, against the provider&apos;s own docs.</p>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-4">
-        {[["claims labelled", all.length, ""], ["tested / sourced", `${c("tested")} / ${c("sourced")}`, "text-emerald-300"], ["inferred / unverified", `${c("inferred")} / ${c("unverified")}`, "text-amber-300"], ["corrections made", tot("corrected"), "text-violet-300"]].map(([k, v, cl]) => (
+      <div className="mt-6 grid gap-3 sm:grid-cols-4">
+        {[["claims", all.length, ""], ["sourced", c("sourced"), "text-sky-300"], ["inferred / unverified", `${c("inferred")} / ${c("unverified")}`, "text-amber-300"], ["corrections", tot("corrected"), "text-violet-300"]].map(([k, v, cl]) => (
           <div key={k as string} className="card p-4"><div className="label">{k}</div><div className={`mt-1 font-mono text-2xl ${cl}`}>{v}</div></div>
         ))}
       </div>
 
-      <div className="card mt-8 p-5 text-sm text-zinc-300">
+      <div className="card mt-6 p-5 text-sm text-zinc-300">
         <div className="label mb-2">method</div>
         <ol className="list-decimal space-y-1 pl-5">
-          <li>Draft each guide from provider docs, Composio&apos;s toolkit page and the managed-auth directory.</li>
-          <li>Re-open every cited page and check the specific claim (numbers, limits, review times, required fields) against it.</li>
-          <li>Attach live endpoint checks (OIDC discovery, authorize URL with a dummy client, console/doc URLs) to every guide. Anyone can re-run them from the guide&apos;s Evidence section (&quot;Run checks now&quot;) and see the provider&apos;s actual response.</li>
-          <li>Where a claim couldn&apos;t be confirmed, downgrade it to inferred/unverified and list it as an open question rather than delete it: knowing what&apos;s uncertain is itself useful.</li>
+          <li>Draft from provider docs + Composio&apos;s toolkit pages.</li>
+          <li>Re-open every cited page; check each number, limit and field.</li>
+          <li>Can&apos;t confirm it → label it inferred/unverified, don&apos;t delete it.</li>
+          <li>Attach endpoint checks anyone can re-run (guide → Evidence).</li>
         </ol>
-        <p className="mt-3 text-muted">Not done: creating real apps in provider consoles or submitting for review. Those need the developer&apos;s own accounts, identity and legal acceptance, which is exactly the &quot;you take over&quot; line in each guide.</p>
+        <p className="mt-2 text-muted">Not done: creating apps or submitting reviews. That needs the developer&apos;s own identity.</p>
       </div>
 
-      <div className="mt-8 space-y-4">
+      <div className="card mt-6 p-5">
+        <div className="label mb-2 text-amber-300">biggest corrections</div>
+        <ul className="space-y-1 text-sm text-zinc-300">
+          <li><b>Xero:</b> &quot;25 connections until certified&quot; is outdated. Free tier is now 5 (since Mar 2026).</li>
+          <li><b>X:</b> the $200/mo tier is gone. Pay-per-use credits only.</li>
+          <li><b>Slack:</b> Easy → Hard. Unlisted apps get 1 req/min on message history.</li>
+          <li><b>Composio:</b> its docs show two different callback URLs (v3 vs v3.1).</li>
+        </ul>
+      </div>
+
+      <div className="mt-6 space-y-3">
         {CURATED.map((g) => g.meta.verification && (
-          <div key={g.slug} className="card p-5">
-            <div className="mb-2 flex items-center gap-3">
-              <Link href={`/apps/${g.slug}`} className="text-lg font-semibold hover:underline">{g.name}</Link>
-              <span className="text-xs text-muted">checked {g.meta.generatedAt.slice(0, 10)}</span>
-            </div>
-            <p className="mb-4 text-sm text-zinc-400">{g.meta.verification.method}</p>
-            <div className="grid gap-4 md:grid-cols-3">
+          <details key={g.slug} className="card group p-5">
+            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-3">
+              <span className="text-zinc-500 transition group-open:rotate-90">▸</span>
+              <span className="text-lg font-semibold">{g.name}</span>
+              <span className="chip border-emerald-500/30 text-emerald-300">{g.meta.verification.confirmed.length} confirmed</span>
+              <span className="chip border-amber-500/30 text-amber-300">{g.meta.verification.corrected.length} corrected</span>
+              <span className="chip border-rose-500/30 text-rose-300">{g.meta.verification.unverified.length} unverified</span>
+              <Link href={`/apps/${g.slug}`} className="ml-auto text-sm text-muted hover:text-white">guide →</Link>
+            </summary>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
               {([["confirmed", "text-emerald-300"], ["corrected", "text-amber-300"], ["unverified", "text-rose-300"]] as const).map(([k, cl]) => (
                 <div key={k}><div className={`mb-1 text-xs font-medium uppercase ${cl}`}>{k}</div><ul className="list-disc space-y-1 pl-4 text-sm text-zinc-300">{g.meta.verification![k].map((x, i) => <li key={i}>{x}</li>)}</ul></div>
               ))}
             </div>
-          </div>
+          </details>
         ))}
       </div>
     </div>

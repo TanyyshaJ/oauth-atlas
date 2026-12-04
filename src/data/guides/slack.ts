@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src } from "./_h";
 
 const OAUTH = "https://docs.slack.dev/authentication/installing-with-oauth";
 const DIST = "https://docs.slack.dev/app-management/distribution/";
@@ -13,21 +13,21 @@ export const slack: Guide = {
   name: "Slack",
   website: "slack.com",
   category: "Communication",
-  oneLiner: "Working in your own workspace takes minutes, and other workspaces can install it with no review once you activate distribution. But unlisted apps are rate-limited to 1 request/min on conversations.history and conversations.replies, so agents that read channels effectively need Marketplace approval.",
-  difficulty: { score: 3, label: "Hard", why: "OAuth itself is easy and self-serve. The hard part is a policy gate: since May 2025, commercially distributed apps that aren't in the Marketplace get tiny read limits on message history. That pushes serious agent products into Marketplace review." },
+  oneLiner: "Minutes to set up, no review to distribute. But unlisted apps can read message history only once a minute, so reading agents need Marketplace approval.",
+  difficulty: { score: 3, label: "Hard", why: "OAuth is easy. The May 2025 rate limit on non-Marketplace apps is the real gate." },
   startHere: "Create the app at api.slack.com/apps → Create New App → From scratch, pick your dev workspace, then add Composio's callback under OAuth & Permissions → Redirect URLs.",
   composio: {
     managed: "yes",
     toolkitSlug: "slack",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "Composio-managed Slack OAuth is available, so you can launch on it while your own app goes through distribution and Marketplace review. " + CALLBACK_NOTE,
+    note: "Unclear whether Composio's app is Marketplace-approved, which decides whether it avoids the rate limit.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: works in your workspace",
-      summary: "A new Slack app lives in one workspace. Installing it there needs no review.",
+      summary: "Your own workspace, no review.",
       effortHours: [0.25, 0.75],
       waitDays: [0, 0],
       steps: [
@@ -40,7 +40,7 @@ export const slack: Guide = {
     {
       key: "launch",
       title: "Launch-ready: other workspaces can install it",
-      summary: "Two levels. Unlisted distribution is instant but rate-limited on history reads. Marketplace listing needs a review and locks your config afterwards.",
+      summary: "Unlisted: instant but rate-limited. Marketplace: reviewed, full limits.",
       effortHours: [3, 12],
       waitDays: [0, 42],
       steps: [

@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const PRICING = "https://developer.xero.com/pricing";
 const FAQ = "https://developer.xero.com/faq/pricing-and-policy-updates";
@@ -11,21 +11,21 @@ export const xero: Guide = {
   name: "Xero",
   website: "xero.com",
   category: "Accounting",
-  oneLiner: "Creating the app takes 15 minutes with no review, but since March 2026 the free Starter tier allows only 5 connected organisations. Growing past 50 needs paid tiers and App Partner certification.",
-  difficulty: { score: 3, label: "Hard", why: "Self-serve OAuth, but connection caps are tied to commercial tiers: free = 5 orgs, $35 AUD/mo = 50, and certification is required from Plus (1,000) upward, with a security assessment at Advanced." },
+  oneLiner: "No review to start, but the free tier allows only 5 connected orgs. Past 50 you need a paid tier plus certification.",
+  difficulty: { score: 3, label: "Hard", why: "Self-serve OAuth, but connection caps are tied to paid tiers (since March 2026)." },
   startHere: "Go to developer.xero.com/app/manage → New app → Web app, set the redirect URI to Composio's callback, and connect the Xero Demo Company first.",
   composio: {
     managed: "no",
     toolkitSlug: "xero",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "No Composio-managed OAuth for Xero, so your own app (and its tier limits) decides how many customers can connect. " + CALLBACK_NOTE,
+    note: "Your app's tier decides how many customers can connect.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: up to 5 organisations, free",
-      summary: "Starter tier: no charge, max 5 connections, 1,000 API calls per org per day.",
+      summary: "Free Starter tier: 5 orgs, 1,000 calls/org/day.",
       effortHours: [0.25, 1],
       waitDays: [0, 0],
       steps: [
@@ -37,7 +37,7 @@ export const xero: Guide = {
     {
       key: "launch",
       title: "Launch-ready: more than 5 customers",
-      summary: "Each tier raises the connection cap. Certification starts at Plus.",
+      summary: "Paid tiers raise the cap. Certification from Plus.",
       effortHours: [2, 40],
       waitDays: [0, 30],
       steps: [

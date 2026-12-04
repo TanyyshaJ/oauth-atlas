@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const PUB = "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview";
 const AUTH = "https://developers.notion.com/docs/authorization";
@@ -12,21 +12,21 @@ export const notion: Guide = {
   name: "Notion",
   website: "notion.so",
   category: "Productivity",
-  oneLiner: "One of the fastest: create a public connection and any Notion workspace can authorize it right away, with no review. The only irreversible choice is installation scope (Any workspace vs selected), which you can't change later.",
-  difficulty: { score: 1, label: "Easy", why: "OAuth works as soon as client credentials and a redirect URI are configured. Marketplace review is only needed if you want to be listed." },
+  oneLiner: "No review. Any workspace can connect as soon as the app exists. One catch: installation scope can't be changed later.",
+  difficulty: { score: 1, label: "Easy", why: "Works as soon as credentials and the redirect URI are set. Review is only for a Marketplace listing." },
   startHere: "Open Notion's Developer portal → Public connections → Create new connection, choose installation scope 'Any workspace', and add Composio's callback as a redirect URI.",
   composio: {
     managed: "yes",
     toolkitSlug: "notion",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "Composio-managed Notion OAuth is available. Own app = your name on Notion's consent page. " + CALLBACK_NOTE,
+    note: "",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: you can authorize your workspace",
-      summary: "No review, no sandbox. The connection works as soon as it's created.",
+      summary: "Works as soon as it's created.",
       effortHours: [0.25, 0.5],
       waitDays: [0, 0],
       steps: [
@@ -39,7 +39,7 @@ export const notion: Guide = {
     {
       key: "launch",
       title: "Launch-ready: any workspace can connect",
-      summary: "Already true after creation. A Marketplace listing is optional and comes with a security review.",
+      summary: "Already true. Marketplace listing is optional (security review).",
       effortHours: [0.5, 8],
       waitDays: [0, 21],
       steps: [

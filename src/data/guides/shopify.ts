@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const DISTM = "https://shopify.dev/docs/apps/distribution/select-distribution-method";
 const DIST = "https://shopify.dev/docs/apps/launch/distribution";
@@ -13,21 +13,21 @@ export const shopify: Guide = {
   name: "Shopify",
   website: "shopify.com",
   category: "E-commerce",
-  oneLiner: "No Composio-managed app, so you must build one in Shopify's Dev Dashboard. Your first decision is distribution: custom distribution (one store or one Plus org, no review) is same-day; public distribution means App Store review plus a separate protected-customer-data approval.",
-  difficulty: { score: 3, label: "Hard", why: "Self-serve for a single merchant, but serving many merchants requires public distribution, which goes through Shopify app review with no published SLA. Reading customer names, emails or addresses needs a separate protected-customer-data request." },
+  oneLiner: "No managed app. One store: same day, no review. Many merchants: App Store review plus a customer-data approval.",
+  difficulty: { score: 3, label: "Hard", why: "Easy for one merchant. Public distribution means a review with no published timeline." },
   startHere: "Decide: are your users one merchant (or one Plus org), or many? Then create the app in the Shopify Dev Dashboard with the matching distribution method. You can't change it later for admin-created apps.",
   composio: {
     managed: "no",
     toolkitSlug: "shopify",
     callbackUrl: CALLBACK,
     extraFields: ["Store subdomain: the permanent *.myshopify.com name (e.g. 'acme'), not a custom domain"],
-    note: "Composio-managed OAuth isn't available for Shopify, so no user can connect until your app exists. Composio's FAQ notes its default config may be 'under review or expired'. " + CALLBACK_NOTE,
+    note: "Composio's FAQ warns its default config may be 'under review or expired'.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: installed on a dev store",
-      summary: "Dev stores and the Dev Dashboard are free. You can install and test on any plan.",
+      summary: "Free dev store, no review.",
       effortHours: [0.5, 2],
       waitDays: [0, 0],
       steps: [
@@ -40,7 +40,7 @@ export const shopify: Guide = {
     {
       key: "launch",
       title: "Launch-ready: merchants can install",
-      summary: "Pick a distribution method in the production app. Custom distribution means no review. Public distribution means App Store review.",
+      summary: "Custom = no review. Public = App Store review.",
       effortHours: [1, 40],
       waitDays: [0, 30],
       steps: [

@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const CREATE = "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app";
 const SCOPES = "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps";
@@ -10,21 +10,21 @@ export const github: Guide = {
   name: "GitHub",
   website: "github.com",
   category: "DevOps",
-  oneLiner: "Self-serve with no provider review: you can have your own GitHub OAuth app live for every user in about 15 minutes. The real decision is scope breadth, not approval.",
-  difficulty: { score: 1, label: "Easy", why: "No review, no verification, no paid tier. Any GitHub account can register an OAuth app and any GitHub user can authorize it immediately." },
+  oneLiner: "No review, no fees. Your own app is live for every user in ~15 minutes.",
+  difficulty: { score: 1, label: "Easy", why: "Self-serve. No review, verification or paid tier." },
   startHere: "Open github.com/settings/applications/new (or your org's Settings → Developer settings → OAuth apps if the app should belong to the company) and register the app with Composio's callback URL.",
   composio: {
     managed: "yes",
     toolkitSlug: "github",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "Composio-managed OAuth is available, so you can ship on Composio's app today. Switch to your own app to show your name on the consent screen and get your own rate-limit budget. " + CALLBACK_NOTE,
+    note: "Your own app adds your name on the consent screen and your own rate limits.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: works for you and test users",
-      summary: "Registering the OAuth app is the whole setup. There's no sandbox or test mode: the app works for any GitHub user as soon as it exists.",
+      summary: "Registering the app is the whole setup. It works for everyone immediately.",
       effortHours: [0.15, 0.5],
       waitDays: [0, 0],
       steps: [
@@ -62,7 +62,7 @@ export const github: Guide = {
     {
       key: "launch",
       title: "Launch-ready: any user can connect",
-      summary: "Nothing to submit. Launch work is about scope hygiene and org policies on the user's side.",
+      summary: "Nothing to submit. Just trim scopes.",
       effortHours: [0.25, 1],
       waitDays: [0, 0],
       steps: [

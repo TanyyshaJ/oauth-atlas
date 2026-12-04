@@ -10,7 +10,7 @@ export const unverified = (note: string, sources: string[] = []): Evidence => ({
 
 export const CALLBACK = COMPOSIO_CALLBACK_URL;
 export const CALLBACK_NOTE =
-  "Copy the exact callback URI your Composio dashboard shows when you create the auth config: Composio's docs show both an /api/v3/ and an /api/v3.1/ variant, and the provider must have an exact match.";
+  "Use the exact callback your Composio dashboard shows: docs list both /api/v3/ and /api/v3.1/.";
 
 export function snippet(toolkit: string, env: string) {
   return `import { Composio } from "@composio/core";

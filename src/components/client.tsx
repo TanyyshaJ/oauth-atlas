@@ -50,7 +50,7 @@ export function LiveChecks({ slug, count }: { slug: string; count: number }) {
     <div className="card mb-3 p-4">
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <span className="label">re-check live</span>
-        <span className="text-xs text-muted">Run this guide&apos;s {count} endpoint check(s) against the provider right now, without credentials.</span>
+        <span className="text-xs text-muted">Hit the provider&apos;s real endpoints now, no credentials.</span>
         <button
           className="btn ml-auto"
           disabled={state === "running"}
@@ -69,7 +69,7 @@ export function LiveChecks({ slug, count }: { slug: string; count: number }) {
             }
           }}
         >
-          {state === "running" ? "Checking…" : "Run checks now ⚡"}
+          {state === "running" ? "Checking…" : `Run ${count} checks ⚡`}
         </button>
       </div>
       {err && <p className="text-sm text-rose-300">{err}</p>}

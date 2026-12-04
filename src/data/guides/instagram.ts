@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const REVIEW = "https://developers.facebook.com/docs/instagram-platform/app-review";
 const REVIEW2 = "https://developers.facebook.com/documentation/instagram-platform/app-review";
@@ -14,21 +14,21 @@ export const instagram: Guide = {
   name: "Instagram",
   website: "instagram.com",
   category: "Social",
-  oneLiner: "Works the same day for Instagram professional accounts you own or manage (Standard Access). Serving anyone else's account needs Advanced Access: Meta App Review plus Business Verification, and often Tech Provider access verification. Expect weeks and at least one rejection round.",
-  difficulty: { score: 4, label: "Very hard", why: "Three separate Meta gates (App Review, Business Verification, access verification for Tech Providers), screencast-heavy submissions, and a login product that's mid-migration (Instagram Login → Unified Login)." },
+  oneLiner: "Same day for accounts you own. Anyone else's needs Meta App Review plus Business Verification: weeks, usually one rejection.",
+  difficulty: { score: 4, label: "Very hard", why: "Three separate Meta gates, screencast-heavy reviews, and a login product mid-migration." },
   startHere: "Create a Meta app (Business type) at developers.facebook.com/apps with the Instagram use case, then under Instagram → API setup with Instagram login add Composio's callback as an OAuth redirect URI.",
   composio: {
     managed: "yes",
     toolkitSlug: "instagram",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "Composio-managed Instagram OAuth is available, which spares you Meta App Review while you start. Move to your own app when you need your brand on the consent screen. " + CALLBACK_NOTE,
+    note: "Spares you Meta App Review while you start.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: your own professional accounts",
-      summary: "Standard Access needs no review, but only for accounts that have a role on your app or business.",
+      summary: "Standard Access, no review: accounts with a role on your app only.",
       effortHours: [1, 2],
       waitDays: [0, 0],
       steps: [
@@ -41,7 +41,7 @@ export const instagram: Guide = {
     {
       key: "launch",
       title: "Launch-ready: accounts you don't own",
-      summary: "Advanced Access is required for any professional account you don't own or manage.",
+      summary: "Advanced Access: App Review + Business Verification.",
       effortHours: [8, 24],
       waitDays: [7, 45],
       steps: [

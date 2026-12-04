@@ -1,5 +1,5 @@
 import type { Guide } from "@/lib/schema";
-import { CALLBACK, CALLBACK_NOTE, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
+import { CALLBACK, GENERATED_AT, inferred, snippet, sourced, src, unverified } from "./_h";
 
 const PRICING = "https://docs.x.com/x-api/getting-started/pricing";
 const USAGE = "https://docs.x.com/x-api/fundamentals/post-cap";
@@ -12,21 +12,21 @@ export const x: Guide = {
   name: "X (Twitter)",
   website: "x.com",
   category: "Social",
-  oneLiner: "No review queue: the real gate is money. X's API is pay-per-use with prepaid credits (no free tier for most developers), so you can't run a meaningful test until you add a payment method and buy credits.",
-  difficulty: { score: 3, label: "Hard", why: "OAuth 2.0 setup is quick and self-serve, but every API call costs credits, monthly read caps apply, and pricing has changed several times since 2023. That makes cost modelling the blocker, not approval." },
+  oneLiner: "No review queue. The gate is money: pay-per-use credits, no free tier.",
+  difficulty: { score: 3, label: "Hard", why: "Quick setup. Prepaid credits, read caps and frequent pricing changes are the blockers." },
   startHere: "Sign in at console.x.com, create a project and app, buy a small amount of credits, then set up User authentication (OAuth 2.0) with Composio's callback.",
   composio: {
     managed: "no",
     toolkitSlug: "twitter",
     callbackUrl: CALLBACK,
     extraFields: [],
-    note: "Not in Composio's managed OAuth list, so you need your own X app (and you pay X for usage). " + CALLBACK_NOTE,
+    note: "You also pay X directly for usage.",
   },
   stages: [
     {
       key: "dev",
       title: "Dev-ready: you can call the API as yourself",
-      summary: "Self-serve, but you need prepaid credits for real calls.",
+      summary: "Self-serve, but needs prepaid credits.",
       effortHours: [0.5, 1],
       waitDays: [0, 0],
       steps: [
@@ -39,7 +39,7 @@ export const x: Guide = {
     {
       key: "launch",
       title: "Launch-ready: your users can connect",
-      summary: "No app review for standard OAuth access, but you must budget usage and watch caps.",
+      summary: "No review. Budget usage and watch caps.",
       effortHours: [2, 6],
       waitDays: [0, 0],
       steps: [
